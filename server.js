@@ -3,7 +3,8 @@ const cron = require('node-cron');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const BASE_URL = `http://localhost:${PORT}`;
+// const BASE_URL = `http://localhost:${PORT}`;
+const BASE_URL= process.env.BASE_URL;
 
 const NAV_URL = 'https://portal.amfiindia.com/spages/NAVAll.txt';
 
