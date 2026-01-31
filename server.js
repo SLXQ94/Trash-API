@@ -1,5 +1,7 @@
 const express = require('express');
 const cron = require('node-cron');
+const fs = require('fs').promises;
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -37,7 +39,18 @@ app.get('/nav', async (req, res) => {
 
   } catch (err) {
     console.error('[NAV] Fetch failed:', err.message);
-    res.status(502).send(`Failed to fetch NAV data: ${err.message}`);
+
+    try {
+      // Fallback: read local nav.txt file
+      const fallbackPath = path.join(__dirname, 'nav.txt');
+      const fallbackText = await fs.readFile(fallbackPath, 'utf-8');
+
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.status(200).send(fallbackText);
+    } catch (fallbackErr) {
+      console.error('[NAV] Fallback to nav.txt also failed:', fallbackErr.message);
+      res.status(502).send(`Failed to fetch NAV data and fallback unavailable: ${err.message}`);
+    }
   }
 });
 
